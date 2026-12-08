@@ -1,0 +1,5 @@
+[
+  {"id": 1, "nome": "React", "categoria": "Front-end", "descricao": "Biblioteca para criar interfaces.", "ano_criacao": 2013},
+  {"id": 2, "nome": "Node.js", "categoria": "Back-end", "descricao": "Ambiente para executar JavaScript no servidor.", "ano_criacao": 2009},
+  {"id": 3, "nome": "MariaDB", "categoria": "Banco de dados", "descricao": "Banco de dados relacional usado pelo projeto.", "ano_criacao": 2009}
+]
