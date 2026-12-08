@@ -48,7 +48,7 @@ CREATE TABLE tecnologias (
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
+```
 
 ## 🎯 Autoavaliação
 Conceito pretendido: A
@@ -85,16 +85,16 @@ repositorio como historico do 2o trimestre.
 
 ### Aula 24: a tranca
 
-Quem escreve precisa de um token. Antes do primeiro uso, crie a tabela e o dono:
+Quem escreve precisa de um token. Antes do primeiro uso, crie a tabela e o dono. Substitua `SEU_EMAIL` e `SUA_SENHA` pelos seus dados; não publique sua senha:
 
     sudo mariadb dwii_db < sql/usuarios.sql
     cd api-node
     npm install
-    node criar-usuario.js dono@portfolio.dev portfolio2026
+    node criar-usuario.js SEU_EMAIL SUA_SENHA
 
 Login e escrita com o token:
 
-    curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"dono@portfolio.dev","senha":"portfolio2026"}'
+    curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"SEU_EMAIL","senha":"SUA_SENHA"}'
     curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto com tranca","ano":2026}'
     curl -i -X PUT http://localhost:3000/api/projetos/8 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto com tranca (editado)","ano":2026}'
 
@@ -138,22 +138,18 @@ node server.js
 
 ### Testes das alterações
 
-Os resultados abaixo são exemplos esperados e precisam ser conferidos no terminal.
+Execute os comandos com a API e o banco em funcionamento. Registre abaixo as saídas reais do seu terminal após executar os testes.
 
 **GET público:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos
-# HTTP/1.1 200 OK
-# Corpo: [{"id":1,"nome":"Projeto publicado",...}]
 ```
 
 **GET por ID inexistente:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos/99999
-# HTTP/1.1 404 Not Found
-# Corpo: {"erro":"projeto não encontrado"}
 ```
 
 **POST, PUT e DELETE de projetos:**
@@ -165,90 +161,77 @@ TOKEN="COLE_SEU_TOKEN"
 ID=7
 
 curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste","ano":2026}'
-# HTTP/1.1 201 Created
-# Corpo: {"id":7}
 
 curl -i -X PUT http://localhost:3000/api/projetos/$ID -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste editado","ano":2026,"status":"publicado"}'
-# HTTP/1.1 200 OK
-# Corpo: {"mensagem":"Projeto atualizado"}
 
 curl -i -X DELETE http://localhost:3000/api/projetos/$ID -H "Authorization: Bearer $TOKEN"
-# HTTP/1.1 204 No Content
-# Corpo: vazio
 ```
 
 **POST, PUT e DELETE de tecnologias:**
 
 ```bash
 curl -i -X POST http://localhost:3000/api/tecnologias -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste","categoria":"Backend"}'
-# HTTP/1.1 201 Created
-# Corpo: {"id":8}
 
 curl -i -X PUT http://localhost:3000/api/tecnologias/8 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste editado","categoria":"Backend"}'
-# HTTP/1.1 200 OK
-# Corpo: {"mensagem":"Tecnologia atualizado"}
 
 curl -i -X DELETE http://localhost:3000/api/tecnologias/8 -H "Authorization: Bearer $TOKEN"
-# HTTP/1.1 204 No Content
-# Corpo: vazio
 ```
 
-### Os 7 testes da tranca
+### Testes da tranca
 
 **1. Login sem dados:**
 
 ```bash
 curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{}'
-# HTTP/1.1 400 Bad Request
-# Corpo: {"erro":"Informe email e senha"}
 ```
 
 **2. Login incorreto:**
 
 ```bash
 curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"inexistente@teste.com","senha":"errada"}'
-# HTTP/1.1 401 Unauthorized
-# Corpo: {"erro":"Email e senha invalidos"}
 ```
 
 **3. Login correto:**
 
 ```bash
 curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"SEU_EMAIL","senha":"SUA_SENHA"}'
-# HTTP/1.1 200 OK
-# Corpo: {"token":"TOKEN_GERADO"}
 ```
 
 **4. GET privado sem token:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos/todos
-# HTTP/1.1 401 Unauthorized
-# Corpo: {"erro":"Token ausente"}
 ```
 
 **5. GET privado com token inválido:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos/todos -H "Authorization: Bearer invalido"
-# HTTP/1.1 401 Unauthorized
-# Corpo: {"erro":"Token invalido ou expirado"}
 ```
 
 **6. GET privado com token válido:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos/todos -H "Authorization: Bearer $TOKEN"
-# HTTP/1.1 200 OK
-# Corpo: [{"id":1,"nome":"Teste","status":"rascunho",...}]
 ```
 
 **7. DELETE sem token:**
 
 ```bash
 curl -i -X DELETE http://localhost:3000/api/projetos/1
-# HTTP/1.1 401 Unauthorized
-# Corpo: {"erro":"Token ausente"}
+```
+
+**8. POST sem token:**
+
+```bash
+curl -i -X POST http://localhost:3000/api/projetos
+```
+
+Saída obtida no teste local (cabeçalhos variáveis omitidos):
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
 ```
 
 ### Rotas e autenticação
@@ -284,7 +267,7 @@ o front novo nasce em "portfolio-react/" (Vite + REACT), o lado do Angular. Para
     npm install
     npm run dev
 
-A tela abre na porta 5173. Por enquanto os projetos são fixos no "src/App.jsx"; a Aula 27 os traz da API
+A tela abre na porta 5173. Atualmente, os projetos são carregados da API.
 
 ### Aula 26: estado, lista e formulario
 
@@ -301,12 +284,22 @@ O endereco da API fica em `src/api.js`. O arquivo `src/projetos.js` saiu: os dad
 Para a tela mostrar os dados, a API precisa estar de pe, com a porta 3000 em Public:
 
     sudo service mariadb start
-    cd api-node
+    cd portfolio-angular/api-node
     node server.js
+
+### Aula 28: catálogo, gestão e rotas
+
+No front React, os endereços são:
+
+- `/`: mostra os projetos, o catálogo de tecnologias e o formulário de contato.
+- `/gestao`: mostra o login e, após a autenticação, o formulário para cadastrar projetos.
+- Qualquer outro endereço: mostra a página não encontrada.
+
+O catálogo busca as tecnologias na API. O cadastro de projetos envia o token e os dados preenchidos para a API.
 
 ### Aula 29: o Portfolio publicado
 ​
-Site: https://LeonardoIFPR.github.io/2026-DWII-portfolio-angular/
+Site: https://leonardoifpr.github.io/DWII-Angular/
 ​
 O front publicado mora no GitHub Pages, que serve a pasta `docs/` deste repositorio. A API e o banco continuam
 no Codespace: com o Codespace desligado, o site abre e avisa que nao conseguiu carregar os projetos.
