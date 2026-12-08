@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import API from './api.js';
 import CardProjeto from './CardProjeto.jsx';
 import Contato from './Contato.jsx';
+import Catalogo from './Catalogo.jsx';
 
 function Inicio() {
   const [projetos, setProjetos] = useState([]);
@@ -43,6 +44,7 @@ function Inicio() {
           />
         ))}
       </div>
+      <Catalogo />
       <Contato />
     </>
   );
