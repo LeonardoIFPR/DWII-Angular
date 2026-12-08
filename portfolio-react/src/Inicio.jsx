@@ -8,6 +8,7 @@ function Inicio() {
   const [projetos, setProjetos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');
 
   useEffect(() => {
     async function carregar() {
@@ -18,8 +19,16 @@ function Inicio() {
           throw new Error(dados.erro || 'Erro ao carregar projetos');
         }
         setProjetos(dados);
-      } catch (falha) {
-        setErro(falha.message);
+      } catch {
+        try {
+          const respostaReserva = await fetch(import.meta.env.BASE_URL + 'projetos.json');
+          if (!respostaReserva.ok) throw new Error('Cópia de reserva indisponível');
+          const reserva = await respostaReserva.json();
+          setProjetos(reserva);
+          setAviso('A API está indisponível. Exibindo uma cópia de reserva dos projetos.');
+        } catch {
+          setErro('Não foi possível carregar os projetos nem a cópia de reserva.');
+        }
       } finally {
         setCarregando(false);
       }
@@ -32,6 +41,8 @@ function Inicio() {
       <h2>Projetos</h2>
       {carregando && <p>Carregando projetos...</p>}
       {erro && <p className="erro">{erro}</p>}
+      {aviso && <p className="aviso">{aviso}</p>}
+      {!carregando && !erro && projetos.length === 0 && <p>Nenhum projeto cadastrado.</p>}
       <div className="cards">
         {projetos.map((p) => (
           <CardProjeto

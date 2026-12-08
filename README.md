@@ -109,7 +109,7 @@ Alterações para melhorar a segurança e o funcionamento da API.
 - Adicionamos o `COALESCE` no PUT para permitir alterar o status do projeto e manter o antigo caso não seja enviado outro.
 - Alteramos a validade do JWT de 2h para 1h para diminuir o tempo de utilização caso o token seja roubado.
 - Adicionamos quatro comentários sobre o `SEGREDO` e a Aula 29 no `server.js`.
-- O login retorna uma única resposta porque usamos `return` nos erros, interrompendo a função antes que outra resposta seja enviada.
+- O login retorna a mesma mensagem para email inexistente e senha incorreta, sem revelar se um email está cadastrado.
 
 ### Como rodar a API do zero
 
@@ -179,10 +179,19 @@ curl -i -X DELETE http://localhost:3000/api/tecnologias/8 -H "Authorization: Bea
 
 ### Testes da tranca
 
+Os resultados abaixo identificados como verificados foram obtidos com a API local. Os demais dependem do banco e ainda precisam ser executados.
+
 **1. Login sem dados:**
 
 ```bash
 curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{}'
+```
+
+Saída verificada (primeira linha e corpo):
+
+```text
+HTTP/1.1 400 Bad Request
+{"erro":"Informe email e senha"}
 ```
 
 **2. Login incorreto:**
@@ -203,10 +212,24 @@ curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/js
 curl -i http://localhost:3000/api/projetos/todos
 ```
 
+Saída verificada (primeira linha e corpo):
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
+```
+
 **5. GET privado com token inválido:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos/todos -H "Authorization: Bearer invalido"
+```
+
+Saída verificada (primeira linha e corpo):
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Token invalido ou expirado"}
 ```
 
 **6. GET privado com token válido:**
@@ -219,6 +242,13 @@ curl -i http://localhost:3000/api/projetos/todos -H "Authorization: Bearer $TOKE
 
 ```bash
 curl -i -X DELETE http://localhost:3000/api/projetos/1
+```
+
+Saída verificada (primeira linha e corpo):
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
 ```
 
 **8. POST sem token:**
@@ -297,6 +327,37 @@ No front React, os endereços são:
 
 O catálogo busca as tecnologias na API. O cadastro de projetos envia o token e os dados preenchidos para a API.
 
+### Telas e pedidos do front
+
+| Tela | Pedido à API | Token |
+| --- | --- | --- |
+| Início | `GET /api/projetos` e `GET /api/tecnologias` | Não |
+| Gestão: login | `POST /api/login` | Não |
+| Gestão: listar | `GET /api/projetos/todos` | Sim |
+| Gestão: cadastrar | `POST /api/projetos` | Sim |
+| Gestão: editar | `PUT /api/projetos/:id` | Sim |
+| Gestão: excluir | `DELETE /api/projetos/:id` | Sim |
+| Página não encontrada | Nenhum | Não |
+
+### O que este front ainda não faz
+
+Limites do front: o formulário de contato só mostra uma mensagem na tela e não envia dados; a cópia de reserva de projetos é estática e não reflete automaticamente alterações do banco.
+
+Configure `VITE_API_URL` em `portfolio-react/.env` com o endereço da API (há um exemplo em `.env.example`). Após alterar o endereço, gere novamente o site. Quando a API não responde, o início carrega `public/projetos.json` e informa que está mostrando uma cópia de reserva.
+
+Esconder a gestão no navegador não impede pedidos diretos à API. A proteção fica no servidor: o middleware valida o token antes de autorizar as operações protegidas.
+
+### Com a API e sem a API
+
+| Tela | Com a API | Sem a API |
+| --- | --- | --- |
+| Início | Projetos e tecnologias do banco | Mostra as cópias de reserva e seus avisos |
+| Gestão | Login e, após autenticar, lista e cadastro | Informa que a API está indisponível |
+
+Projetos novos aparecem sem nova publicação porque o front consulta a API a cada carregamento. Mudanças no CSS fazem parte do código estático e precisam de novo build e publicação.
+
+O SEGREDO no código não deve ir para produção porque qualquer pessoa com acesso ao arquivo pode gerar tokens válidos. Na Aula 29, o front é publicado como arquivo estático; o segredo da API permanece no servidor, não no `.env` do front. Para produção, deve ser configurado em uma variável de ambiente no servidor.
+
 ### Aula 29: o Portfolio publicado
 ​
 Site: https://leonardoifpr.github.io/DWII-Angular/
@@ -315,3 +376,5 @@ Para publicar de novo depois de mudar o front:
 ​
 Antes de mostrar o site para alguem: abrir o Codespace, subir o banco e a API, e por a porta 3000 em Public
 (ela volta para Private quando o Codespace reinicia).
+
+Usei o ChatGPT para ajudar a corrigir e testar a API, o front e a documentação das entregas.

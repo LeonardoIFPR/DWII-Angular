@@ -166,7 +166,7 @@ app.post("/api/login", async (req, res) => {
         const [linhas] = await pool.execute("select id, email, senha_hash from usuarios where email = ?", [dados.email]);
         const usuario = linhas[0];
         if (!usuario) {
-            return res.status(401).json({erro: "Email e senha invalidos"});
+            return res.status(401).json({erro: "Email ou senha invalidos"});
         }
         const confere = await bcrypt.compare(dados.senha, usuario.senha_hash);
         if (!confere) {
