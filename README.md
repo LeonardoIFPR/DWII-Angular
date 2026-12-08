@@ -138,130 +138,257 @@ node server.js
 
 ### Testes das alterações
 
-Execute os comandos com a API e o banco em funcionamento. Registre abaixo as saídas reais do seu terminal após executar os testes.
+Os resultados abaixo foram obtidos na API com o MariaDB em execução. Os pedidos HTTP foram executados com um script de teste; os comandos equivalentes estão abaixo. Os registros de teste foram removidos ao final. Para repetir, obtenha o token pelo login e use os IDs retornados pelo seu POST.
 
-**GET público:**
+**GET projetos públicos:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos
 ```
 
-**GET por ID inexistente:**
+Resposta obtida:
 
-```bash
-curl -i http://localhost:3000/api/projetos/99999
+```text
+HTTP/1.1 200 OK
+[{"id":1,"nome":"Portfolio Pessoal","descricao":"Site de portfolio responsivo com PHP, PDO e MariaDB, painel admin e login.","link_github":"https://github.com/usuario/portfolio","ano":2026},{"id":5,"nome":"API de Clima","descricao":"Microsservico que consome uma API publica e devolve a previsao em JSON.","link_github":"https://github.com/usuario/clima","ano":2026},{"id":10,"nome":"Projeto de teste","descricao":"","link_github":"","ano":2026},{"id":11,"nome":"Projeto de teste 2","descricao":"","link_github":"","ano":2026},{"id":15,"nome":"Qualquer um cria","descricao":"","link_github":"","ano":2026},{"id":16,"nome":"Projeto com tranca","descricao":"","link_github":"","ano":2026},{"id":17,"nome":"teste aula 24","descricao":"um teste para testar as mudanças feitas por mim ","link_github":"https://github.com/LeonardoIFPR/2026-DWII","ano":2026},{"id":18,"nome":"Projeto com tranca","descricao":"","link_github":"","ano":2026},{"id":3,"nome":"App de Tarefas","descricao":"Lista de tarefas com categorias, prazos e filtro por status.","link_github":"https://github.com/usuario/tarefas","ano":2025},{"id":4,"nome":"Loja Virtual (prototipo)","descricao":"Catalogo de produtos com carrinho e checkout simulado.","link_github":"https://github.com/usuario/loja","ano":2024}]
 ```
 
-**POST, PUT e DELETE de projetos:**
-
-Usamos o token recebido no login e o ID retornado pelo POST.
+**GET tecnologias:**
 
 ```bash
-TOKEN="COLE_SEU_TOKEN"
-ID=7
-
-curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste","ano":2026}'
-
-curl -i -X PUT http://localhost:3000/api/projetos/$ID -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste editado","ano":2026,"status":"publicado"}'
-
-curl -i -X DELETE http://localhost:3000/api/projetos/$ID -H "Authorization: Bearer $TOKEN"
+curl -i http://localhost:3000/api/tecnologias
 ```
 
-**POST, PUT e DELETE de tecnologias:**
+Resposta obtida:
+
+```text
+HTTP/1.1 200 OK
+[{"id":4,"nome":"PHP","categoria":"Backend","descricao":"Linguagem server-side para web dinamica.","ano_criacao":1994},{"id":5,"nome":"MariaDB","categoria":"Banco de Dados","descricao":"SGBD relacional open-source.","ano_criacao":2009},{"id":6,"nome":"Git","categoria":"DevOps","descricao":"Sistema de controle de versao distribuido.","ano_criacao":2005},{"id":2,"nome":"CSS","categoria":"Frontend","descricao":"Linguagem de estilos para apresentacao visual.","ano_criacao":1996},{"id":1,"nome":"HTML","categoria":"Frontend","descricao":"Linguagem de marcacao para estrutura de paginas.","ano_criacao":1993},{"id":3,"nome":"JavaScript","categoria":"Frontend","descricao":"Linguagem de programacao para o navegador.","ano_criacao":1995}]
+```
+
+**GET projeto inexistente:**
 
 ```bash
-curl -i -X POST http://localhost:3000/api/tecnologias -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste","categoria":"Backend"}'
+curl -i http://localhost:3000/api/projetos/99999999
+```
 
-curl -i -X PUT http://localhost:3000/api/tecnologias/8 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Teste editado","categoria":"Backend"}'
+Resposta obtida:
 
+```text
+HTTP/1.1 404 Not Found
+{"erro":"projeto não encontrado"}
+```
+
+**POST projeto autenticado:**
+
+```bash
+curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto temporário de teste","ano":2026}'
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 201 Created
+{"id":20}
+```
+
+**PUT projeto autenticado:**
+
+```bash
+curl -i -X PUT http://localhost:3000/api/projetos/20 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto temporário editado","ano":2026,"status":"rascunho"}'
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 200 OK
+{"mensagem":"Projeto atualizado"}
+```
+
+**DELETE projeto autenticado:**
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/projetos/20 -H "Authorization: Bearer $TOKEN"
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 204 No Content
+(sem corpo)
+```
+
+**POST tecnologia autenticado:**
+
+```bash
+curl -i -X POST http://localhost:3000/api/tecnologias -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Tecnologia temporária de teste","categoria":"Teste"}'
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 201 Created
+{"id":8}
+```
+
+**PUT tecnologia autenticado:**
+
+```bash
+curl -i -X PUT http://localhost:3000/api/tecnologias/8 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Tecnologia temporária editada","categoria":"Teste"}'
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 200 OK
+{"mensagem":"Tecnologia atualizado"}
+```
+
+**DELETE tecnologia autenticado:**
+
+```bash
 curl -i -X DELETE http://localhost:3000/api/tecnologias/8 -H "Authorization: Bearer $TOKEN"
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 204 No Content
+(sem corpo)
 ```
 
 ### Testes da tranca
 
-Os resultados abaixo identificados como verificados foram obtidos com a API local. Os demais dependem do banco e ainda precisam ser executados.
+Os testes usaram um usuário temporário, removido ao final. A senha e o token não são publicados; dados de rascunhos foram ocultados da resposta privada. Os pedidos HTTP foram executados com um script de teste; os comandos equivalentes estão abaixo.
 
-**1. Login sem dados:**
+**Login sem dados:**
 
 ```bash
 curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{}'
 ```
 
-Saída verificada (primeira linha e corpo):
+Resposta obtida:
 
 ```text
 HTTP/1.1 400 Bad Request
 {"erro":"Informe email e senha"}
 ```
 
-**2. Login incorreto:**
+**Login com email inexistente:**
 
 ```bash
-curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"inexistente@teste.com","senha":"errada"}'
+curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"<EMAIL_DE_TESTE>","senha":"<senha>"}'
 ```
 
-**3. Login correto:**
+Resposta obtida:
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Email ou senha invalidos"}
+```
+
+**Login com senha incorreta:**
 
 ```bash
-curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"SEU_EMAIL","senha":"SUA_SENHA"}'
+curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"<EMAIL_DE_TESTE>","senha":"<senha>"}'
 ```
 
-**4. GET privado sem token:**
+Resposta obtida:
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Email ou senha invalidos"}
+```
+
+**POST projeto sem token:**
 
 ```bash
-curl -i http://localhost:3000/api/projetos/todos
+curl -i -X POST http://localhost:3000/api/projetos
 ```
 
-Saída verificada (primeira linha e corpo):
+Resposta obtida:
 
 ```text
 HTTP/1.1 401 Unauthorized
 {"erro":"Token ausente"}
 ```
 
-**5. GET privado com token inválido:**
+**PUT projeto sem token:**
+
+```bash
+curl -i -X PUT http://localhost:3000/api/projetos/1
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
+```
+
+**DELETE projeto sem token:**
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/projetos/1
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
+```
+
+**GET todos sem token:**
+
+```bash
+curl -i http://localhost:3000/api/projetos/todos
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
+```
+
+**GET todos com token inválido:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos/todos -H "Authorization: Bearer invalido"
 ```
 
-Saída verificada (primeira linha e corpo):
+Resposta obtida:
 
 ```text
 HTTP/1.1 401 Unauthorized
 {"erro":"Token invalido ou expirado"}
 ```
 
-**6. GET privado com token válido:**
+**Login correto:**
+
+```bash
+curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"<EMAIL_DE_TESTE>","senha":"<senha>"}'
+```
+
+Resposta obtida:
+
+```text
+HTTP/1.1 200 OK
+{"token":"<TOKEN_REDACTED>"}
+```
+
+**GET todos autenticado:**
 
 ```bash
 curl -i http://localhost:3000/api/projetos/todos -H "Authorization: Bearer $TOKEN"
 ```
 
-**7. DELETE sem token:**
-
-```bash
-curl -i -X DELETE http://localhost:3000/api/projetos/1
-```
-
-Saída verificada (primeira linha e corpo):
+Resposta obtida:
 
 ```text
-HTTP/1.1 401 Unauthorized
-{"erro":"Token ausente"}
-```
-
-**8. POST sem token:**
-
-```bash
-curl -i -X POST http://localhost:3000/api/projetos
-```
-
-Saída obtida no teste local (cabeçalhos variáveis omitidos):
-
-```text
-HTTP/1.1 401 Unauthorized
-{"erro":"Token ausente"}
+HTTP/1.1 200 OK
+[{"id":18,"nome":"Projeto com tranca","descricao":"","tecnologias":"","link_github":"","ano":2026,"status":"publicado"},{"id":17,"nome":"teste aula 24","descricao":"um teste para testar as mudanças feitas por mim ","tecnologias":"node.js","link_github":"https://github.com/LeonardoIFPR/2026-DWII","ano":2026,"status":"publicado"},{"id":16,"nome":"Projeto com tranca","descricao":"","tecnologias":"","link_github":"","ano":2026,"status":"publicado"},{"id":15,"nome":"Qualquer um cria","descricao":"","tecnologias":"","link_github":"","ano":2026,"status":"publicado"},{"id":11,"nome":"Projeto de teste 2","descricao":"","tecnologias":"","link_github":"","ano":2026,"status":"publicado"},{"id":10,"nome":"Projeto de teste","descricao":"","tecnologias":"","link_github":"","ano":2026,"status":"publicado"},{"status":"rascunho","dados":"<ocultos>"},{"id":5,"nome":"API de Clima","descricao":"Microsservico que consome uma API publica e devolve a previsao em JSON.","tecnologias":"PHP, REST","link_github":"https://github.com/usuario/clima","ano":2026,"status":"publicado"},{"id":1,"nome":"Portfolio Pessoal","descricao":"Site de portfolio responsivo com PHP, PDO e MariaDB, painel admin e login.","tecnologias":"PHP, MariaDB, CSS","link_github":"https://github.com/usuario/portfolio","ano":2026,"status":"publicado"},{"id":3,"nome":"App de Tarefas","descricao":"Lista de tarefas com categorias, prazos e filtro por status.","tecnologias":"JavaScript, HTML, CSS","link_github":"https://github.com/usuario/tarefas","ano":2025,"status":"publicado"},{"id":4,"nome":"Loja Virtual (prototipo)","descricao":"Catalogo de produtos com carrinho e checkout simulado.","tecnologias":"PHP, MariaDB, JavaScript","link_github":"https://github.com/usuario/loja","ano":2024,"status":"publicado"}]
 ```
 
 ### Rotas e autenticação
